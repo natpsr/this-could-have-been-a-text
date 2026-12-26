@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>This Could Have Been a Text!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffaf2;color:#191c40;font:16px/1.5 system-ui,sans-serif;--ink:#642ae5;--wash:#efe7ff;--pop:#ffbddc;overflow-wrap:anywhere}
+body.B{--ink:#006966;--wash:#d8faf3;--pop:#acdfff}
+main{max-width:594px;margin:auto;padding:16px 14px 60px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,footer,small,.tag,summary{font-size:13px;font-weight:750}
+header{padding:4px 0 16px;letter-spacing:1px}footer{margin:24px 0;color:#535674;flex-wrap:wrap}
+.logo{background:#1b1c42;color:white;border-radius:12px;padding:6px 10px}
+section,details,dialog,.hero{background:white;border:1px solid #e6e3ee;padding:17px;margin:14px 0;border-radius:22px;box-shadow:0 5px 0 #24224709}
+.hero{position:relative;background:#6227dc;color:white;padding:24px 18px;overflow:hidden;margin-top:0}
+.hero svg{position:absolute;width:30%;top:14%;right:2%;transform:rotate(10deg)}
+h1,h2,h3,p{margin:0 0 12px}h1,h2{letter-spacing:-.045em;line-height:1.07}h1{font-size:clamp(29px,8.5vw,48px);font-weight:950}h2{font-size:27px}h3{font-size:18px}
+mark,.tag{background:#ffdf54;color:#171736;border-radius:8px;padding:2px 6px}
+.hero p{margin:18px 0 12px;font-weight:600}.hero small{display:block;border-top:1px solid #ffffff52;padding-top:12px}
+ul,ol{padding-left:22px;margin:6px 0}li{margin:5px 0}
+label{display:block;font-size:15px;font-weight:650;margin:16px 0 4px}
+button,input,textarea,select,.btn{font:inherit;font-size:16px;width:100%;min-width:0;max-width:100%;border:1.5px solid #d9d8e4;padding:11px;border-radius:13px;background:#faf9fe;color:inherit;min-height:48px;margin-top:6px;display:block}
+input,textarea,select{font-weight:400}textarea{min-height:110px;resize:vertical}
+button,.btn{background:var(--ink);color:white;font-weight:800;border:0;text-align:center;text-decoration:none;cursor:pointer;margin-top:14px}
+button:active{transform:translateY(2px)}.sub{background:var(--wash);color:var(--ink)}
+input:is([type=checkbox],[type=radio]){width:21px;height:21px;min-height:0;flex:none;accent-color:var(--ink);margin:0}
+.choice{display:flex;align-items:center;gap:10px;background:#ffe5f2;border:2px solid transparent;border-radius:18px;padding:12px;margin-top:10px}.choice+.choice{background:#e1f5ff}.choice:has(:checked){border-color:var(--ink)}
+.choice small{display:block;font-weight:500}.icon{font-size:32px}
+.bad{outline:2px solid #cb3346}.error{color:#aa1938;font-weight:650;font-size:14px;margin-top:7px}
+summary{cursor:pointer;font-size:16px;color:var(--ink)}details{padding:14px}details p{margin:10px 0}
+.status{position:sticky;top:0;z-index:2;background:#fffaf2;padding:8px 0;font-size:13px;font-weight:800}
+time{font-size:20px;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:5px;margin-top:8px}.bar i{flex:1;background:#dedde7;height:7px;border-radius:6px}.bar .on{background:var(--ink)}
+.note,.bubble{background:var(--wash);padding:13px;border-radius:16px;margin:12px 0}.bubble{background:var(--pop);border-top-left-radius:0;white-space:pre-line}
+table{width:100%;table-layout:fixed;font-size:clamp(11px,3.3vw,15px);text-align:center;border-spacing:3px}td,th{padding:9px 1px;border-radius:8px}td{background:#eeeff4}.free{background:#cff6de;color:#095534;font-weight:bold}
+.alert{background:#ff685f;color:#261332;animation:ring .5s ease-out}.scene{text-align:center;background:repeating-linear-gradient(115deg,#161535 0 18px,#302958 18px 36px);font-size:30px;padding:14px;border:5px dashed #ffdc53;border-radius:18px;margin:12px 0}
+@keyframes ring{25%,75%{transform:rotate(1deg)}50%{transform:rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+dialog{width:min(92%,410px);margin:auto;color:inherit}dialog::backdrop{background:#171735aa}
+#gate{text-align:center}.decision>label,.decision>.row{border-bottom:1px solid #ddd;padding:10px 0;display:grid;grid-template-columns:40% minmax(0,1fr);gap:6px;align-items:center;margin:0;font-size:14px}
+img{width:100%;border-radius:15px}#save{position:sticky;bottom:10px;box-shadow:0 3px 14px #18164033}
+</style>
+<main id="app"></main>
+<dialog id="lock"><form id="keyform"><h2>🔐 Mission Locked</h2>Enter the password provided by your teacher.<input id="pass" type=password aria-label="Password" autocomplete=off required><div class=error id="wrong" role=alert></div><button id="unlock">Unlock mission</button><button type=button class=sub onclick="lock.close()">Cancel</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id),key='textLaunch.v1',lock=$('lock'),
+hashes=['0a0e25551488523d7b5f14ea7126b1b98164090485c545250f0562c26297eb99','41ce93be5c6da4755eed9d6627f658653b316a139d97fe874eb46b58b9a21d25','c70ba259a039fbff62672857fa1a93374a58d37a12483cd0c657b248c26e07d4','2812569ae2da643742d992c63cd00c7b598fb96842ca28d8ae3dd9e1d996deb9'],
+roles=['Beauty Influencer Manager','Lifestyle Influencer Manager'],icons=['💄','📸'],
+titles=['',"Let's Make It Happen!","Houston, We Have a Problem!","Behind the Scenes","Save the Event!","Just to Confirm..."],
+profile=['Full name','Student ID',"Partner's name","Influencer's name"],
+days=['Friday','Saturday','Sunday'],stages=['Main stage','Smaller stage','Both stages'],
+original=[['Event day',days],['Starting time','time'],['Ending time','time'],'Location',['Write a confirmation message to your partner.','area',8]],
+calls=[['When will the main stage be ready?','When will the lighting equipment arrive?','What alternative arrangements are available?'],['When will the products arrive?','What products are available now?','What is the alternative live-streaming method?','How long can the event be delayed?']],
+contacts=['Event Organizer','Brand Representative'],
+privateNotes=[['The main stage will be ready in 45 minutes.','The lighting equipment will arrive in 90 minutes.','A smaller stage is available immediately.','Basic lighting can be arranged in 20 minutes.'],['The promotional products will arrive in 75 minutes.','Five sample products are available now.','The live-streaming equipment will be ready in two hours.','The brand allows live streaming through a smartphone.','The maximum event delay is 30 minutes.']],
+messages=["Hey! I have another appointment 90 minutes after our original event starting time.\n\nI need at least 20 minutes for my product demonstration.\n\nI also need suitable lighting for the demonstration. Please make sure everything is ready!","Hey! I promised my followers that the live stream would start on time.\n\nI need at least 15 minutes to interact with my fans.\n\nI'm happy to use a smartphone for the live stream if necessary. Please don't disappoint my fans!"],
+neg=[["What is your influencer's main concern?",'area',5],["What is your partner's influencer's main concern?",'area',5],['What solutions did you agree on?','area',10]],
+plan=[['What time will the live stream start?','time'],['What time will the main event start?','time'],['What time will the event end?','time'],['Which stage will you use?',stages],'How will you solve the lighting problem?','How will you handle the missing products?','How will you organize the live stream?','What will the beauty influencer do?','What will the lifestyle influencer do?','How will you inform the waiting fans?',['What is your backup plan?','area']],
+finals=[['Final main event start','time'],['Final main event end','time'],['Live-streaming time','time'],['Stage',stages],'Lighting arrangement','Promotional products','Live-streaming method',"Beauty influencer's responsibilities","Lifestyle influencer's responsibilities",'Backup plan',['Write a professional confirmation message to your partner summarizing your final arrangements.','area',30,50]],
+phrases=[`Can we arrange a meeting?|Can we fix a date to meet?|How about Friday afternoon?|Is Saturday convenient for you?|Does Saturday suit you?|I'm afraid I can't make it.|I'm not free on Friday.|That suits me.|That's convenient for me.|So that's Saturday at ...`,
+`Hello, how can I help you?|The reason I'm calling is ...|I'm calling about today's event.|I'm calling to arrange ...|Could you tell me when ...?|Is there another option?|Can we make it earlier?|How about ...?|I'm afraid that won't be possible.|That suits us.|Just to confirm, ...|Thank you for your help.`,
+`My influencer needs ...|I'm afraid we can't ...|Would it be possible to ...?|What about ...?|How about ...?|Can we make it later?|Can we move it back to ...?|Can we bring it forward to ...?|That might work.|That sounds reasonable.|I agree with you.`,
+`Can we change the original plan?|What if we ...?|We could use ...|Why don't we ...?|Let's start with ...|We can ... while we wait.|That works for me.|Let's agree on ...`,
+`Just to confirm, ...|We've agreed to ...|We've confirmed ...|The event will take place at ...|The live stream will begin at ...|I'll be responsible for ...|Thank you for your cooperation.|See you at the event!`]
+let s=JSON.parse(localStorage.getItem(key)||'null')||{n:0,r:null,a:[[],[],[],[],[],[]],ends:[],call:0,tries:0,until:0},back=!!localStorage.getItem(key),n,r,a,fields,url
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),
+list=t=>'<ul>'+t.map(x=>'<li>'+x+'</li>').join('')+'</ul>',
+fold=(t,b)=>'<details><summary>'+t+'</summary>'+b+'</details>',
+spec=f=>Array.isArray(f)?f:[f],mins=t=>t?Number(t.slice(0,2))*60+Number(t.slice(3)):NaN,
+pad=x=>('0'+x).slice(-2),fmt=m=>(Math.floor(m/60)%12||12)+':'+pad(m%60)+(m>=720?' PM':' AM'),
+slot=()=>a[1][0]+' • '+fmt(mins(a[1][1]))+' – '+fmt(mins(a[1][2])),
+words=v=>(v.match(/[a-z]+(?:['’-][a-z]+)*/gi)||[]).length,
+rows=i=>fields[i].map((f,j)=>{let [q,t]=spec(f);return [q,t==='time'?fmt(mins(a[i][j])):a[i][j]]}),
+notes=i=>rows(i).map(([q,v])=>`<p><b>${q}</b><br>${esc(v)}</p>`).join(''),
+callNotes=()=>fold('My Emergency Call Notes',notes(2))
+function save(){localStorage.setItem(key,JSON.stringify(s));if($('saved'))$('saved').textContent='✓ Saved'}
+function inputs(from=0,to=fields[n].length){
+return fields[n].slice(from,to).map((f,k)=>{
+let i=from+k,[q,t,min,max]=spec(f),v=esc(a[n][i]),attrs=`id="f${i}" required oninput="edit(${i},this)"`
+return `<label>${q}${Array.isArray(t)?`<select ${attrs}><option value="">Choose…</option>${t.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:t==='area'?`<textarea ${attrs}>${v}</textarea>`:`<input type="${t||'text'}" ${attrs} value="${v}">`}${min?`<small id="count${i}"></small>`:''}</label>`
+}).join('')}
+function edit(i,e){a[n][i]=e.value;e.classList.remove('bad');save();check(false);tick()}
+function welcome(){return `<div class=hero>
+<svg viewBox="0 0 120 150" aria-hidden=true><rect x="18" y="9" width="86" height="130" rx="19" fill="#181638"/><rect x="23" y="14" width="76" height="119" rx="14" fill="#ffbada"/><path d="M49 20h24" stroke="#19163b" stroke-width="6" stroke-linecap="round"/><path d="M2 39h86v45H32L15 98V84H2Z" fill="#ffdf54"/><g fill="#19163b"><circle cx="25" cy="61" r="6"/><circle cx="45" cy="61" r="6"/><circle cx="65" cy="61" r="6"/></g><path d="M79 91l6 15 16 6-16 5-6 16-6-16-15-5 15-6Z" fill="white"/></svg>
+<h1>THIS COULD<br>HAVE BEEN<br><mark>A TEXT!</mark></h1><p>An Influencer Collaboration Gone Wrong</p><small>5 Missions &nbsp; | &nbsp; 25 Minutes &nbsp; | &nbsp; 2 Managers</small></div>
+<section>You are an influencer manager. Your influencer has been invited to join a major product launch.<p></p>Your job is to arrange the event, coordinate with your partner, and make sure everything goes smoothly.<p></p><b>Sounds easy, right?</b>
+${list(['Work with a partner.','Choose different roles.','Speak English throughout the activity.','Keep your private information secret.','Complete each mission together.',"Wait for your teacher's password."])}</section>
+<section><h2>Manager profile</h2>${inputs()}<h3 style="margin-top:24px">Choose your role</h3><div id=choices>${roles.map((x,i)=>`<label class=choice><input type=radio name=role ${r===i?'checked':''} onchange="s.r=r=${i};save();$('choices').classList.remove('bad')"><span class=icon>${icons[i]}</span><span>STUDENT ${'AB'[i]}<br>${x}<small>${i?'2M followers<br>Interviews, entertainment and live streaming':'1.5M followers<br>Product demonstrations and beauty content'}</small></span></label>`).join('')}</div><div id=err class=error></div><button onclick="if(check(true)&&confirm('Make sure your partner has selected a different role.'))advance()">Start Mission →</button></section>`}
+function first(){
+let jobs=(r?'|Meeting||Photoshoot||||Fan Meeting|Dinner':'Photoshoot||Dinner|||Private Event|Interview||').split('|')
+return `<section>A famous cosmetics brand is launching a new product at Central Chonburi. The brand has invited both influencers to join a one-hour promotional event. Find a date and time for both influencers.</section>
+<h3>🔒 ${esc(a[0][3])} • Private schedule</h3><table><tr><th>Day</th><th>10 AM–12 PM</th><th>1–3 PM</th><th>4–6 PM</th></tr>${days.map((d,i)=>'<tr><th>'+d+'</th>'+jobs.slice(i*3,i*3+3).map(j=>j?'<td>'+j+'</td>':'<td class=free>Available</td>').join('')+'</tr>').join('')}</table>
+<section><h3>Your mission</h3>${list(["Check your influencer's schedule.","Do not show your schedule to your partner.","Suggest a date and time.","Politely decline at least one suggestion.","Suggest an alternative.","Agree on a one-hour event."])}</section>`}
+function emergency(){
+let c=s.call
+return `<section class=alert><b>🚨 ${a[1][0]} • ${fmt(mins(a[1][1])-60)} • Central Chonburi</b><br>⏳ 60 MINUTES BEFORE YOUR EVENT<br><small>Event • ${slot()}</small></section>
+${c===0?`<section>You have just arrived at the venue. Your influencers are getting their makeup done. Hundreds of fans are waiting outside.<p></p>Everything seems perfect...<br><b>UNTIL YOU SEE THE STAGE.</b><div class=scene>🚧 🎤 📦 🎥 🚧</div>${['The stage is not ready.','The lighting equipment has not arrived.','The promotional products are missing.','The live-streaming equipment is not working.','Nobody is replying to your messages.'].map(x=>'❌ '+x).join('<br>')}<p></p><b>You have 60 minutes to save the event.</b> Unfortunately, you have to make a phone call.</section>`:''}
+<div class=note>60 minutes is story time. Both calls share one 5-minute classroom timer. Stay seated and speak to your partner. No real calls or recording.</div>
+<section id=phone>${c===2?`<h3>✓ Both calls completed</h3>You're back as the ${roles[r]}. Check your call notes.`:`<h3>📞 Call ${c+1} • The ${contacts[c]}</h3>${r===c?`You are the ${roles[r]}. Call the ${contacts[c]}.${list(['Explain why you are calling.',...(c?['Ask about the missing products and live-streaming equipment.','Ask for alternatives.','Ask how long the event can be delayed.']:['Ask when the main stage will be ready.','Ask about the lighting equipment.','Ask for alternative arrangements.']),'Confirm the information.'])}`:`<b>Temporary role • ${contacts[c]}</b><p>Answer Student ${'AB'[c]}'s phone call.</p>🔒 PRIVATE INFORMATION${list(privateNotes[c])}Do not show this information to your partner. Answer your partner's questions in English.`}`}</section>`}
+
+function third(){return `<div class=note>📩 You have received a private message from your influencer.</div><b>${icons[r]} ${esc(a[0][3])}</b><div class=bubble>${messages[r]}</div>${callNotes()}<section><h3>Your mission</h3>${list(['Return to your original manager role.',"Explain your influencer's conditions.",'Share the information from your emergency call.','Discuss possible solutions.',"Consider both influencers' needs.",'Do not show your screen to your partner.'])}</section>`}
+function fourth(){return `<section><h3>🛠️ It's time to save the event!</h3>Work with your partner to create a new event plan. Make sure the plan works for both influencers and the brand.<div class=note>Original event • ${slot()}</div>Consider the start time, stage, lighting, products, live stream, both influencers' needs and waiting fans.</section>${fold('My Original Arrangement',notes(1))}${callNotes()}${fold("My Influencer's Conditions",messages[r])}${fold('Our Agreed Solutions',esc(a[3][2]))}`}
+function fifth(){return `<section><h3>✅ Almost there!</h3>You and your partner must confirm the final arrangements. Check every detail carefully. Both managers must submit the same final decisions.<p></p>Enter your decisions separately. Compare them together. Your phones are not connected.</section>${fold('Our New Event Plan',notes(4))}`}
+function draw(){
+n=s.n;r=s.r;a=s.a;fields=[profile,original,calls[r],neg,plan,finals]
+document.body.className=r?'B':'A'
+let content=''
+if(!n)content=welcome()
+else if(n===6)content='<div id=report></div>'
+else{
+let show=n!==2||s.call===r||s.call===2
+content=`<div class=status><div class=row><span>STAGE ${n}/5 &nbsp; • &nbsp; ${icons[r]} Student ${'AB'[r]}</span><time id=clock></time></div><div class=bar>${[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')}</div></div>
+<div class=note><b>${roles[r]}</b></div><h2>${titles[n]}</h2>
+${[null,first,emergency,third,fourth,fifth][n]()}
+${fold('💬 Useful Expressions',list(phrases[n-1].split('|')))}
+${show?`<section><h3>${['','Your Agreement','My Emergency Call Notes','Negotiation Notes','Our New Event Plan','Final Decisions'][n]}</h3>
+${n!==5?inputs():`<div class=decision><div class=row><b>DETAILS</b><b>YOUR DECISION</b></div><div class=row>Original event time<b>${slot()}</b></div>${inputs(0,10)}</div>
+<label class=choice><input type=checkbox id=agree ${s.agree?'checked':''} onchange="s.agree=this.checked;save();check(false);tick()">I have checked the final decisions with my partner. We have agreed on the same arrangements.</label>
+<h3 style="margin-top:24px">Final writing task</h3>Include the final event time. Explain the revised arrangements. Confirm both influencers' responsibilities. Use professional language.${inputs(10)}`}
+<div id=feedback role=status></div></section>`:''}
+<div class=error id=err role=alert></div>
+${n===2&&s.call<2?`<button onclick="completeCall()">${s.call?'Call 2 Completed — Return to Manager':'Call 1 Completed — Start Call 2'}</button>`:''}
+<section id=gate></section>`
+}
+$('app').innerHTML=`<header><span class=logo>✦ LAUNCH / HQ</span><span id=saved>✓ Saved</span></header>${back?'<p class=note>Welcome back! Continue your mission.</p>':''}${content}<footer>Your answers are saved only on this device.</footer>`
+back=false;scrollTo(0,0);if(n===6)report();else{check(false);tick()}
+}
+function completeCall(){if(s.call===r&&!check(true))return;s.call++;save();draw();$('phone').scrollIntoView({block:'center'})}
+function check(loud){
+let ok=true,firstBad,msg='',full=true
+function fail(e,t){ok=false;if(!firstBad){firstBad=e;msg=t}if(loud)e.classList.add('bad')}
+fields[n].forEach((f,i)=>{
+let e=$('f'+i);if(!e)return
+let v=(a[n][i]||'').trim(),[,type,min,max]=spec(f),w=words(v)
+if(min)$('count'+i).textContent=w+' words • '+(max?min+'–'+max:'at least '+min)+' English words'
+if(!v){full=false;fail(e,'Please complete all required fields.')}
+else if(min&&(w<min||w>max))fail(e,'Please check the word count.')
+})
+if(!n&&r===null)fail($('choices'),'Choose a role.')
+let t=mins(a[1][1]),info=''
+if(n===1&&a[1].slice(0,3).filter(Boolean).length===3){
+if(a[1][0]!=='Saturday'||t<780||t>840||mins(a[1][2])!==t+60){
+info='Your influencers may have a scheduling conflict. Check your arrangements with your partner again.'
+fail($('f0'),info)
+}else if(ok)info='✅ Your original arrangement has been saved.'
+}
+if(n>=4){
+let ids=n===4?[0,1,2]:[2,0,1], [live,start,end]=ids.map(i=>mins(a[n][i]))
+function timeError(j,m){if(!info)info=m;fail($('f'+ids[j]),m)}
+if(Number.isFinite(live)&&live!==t)timeError(0,'Keep your promise to fans. Start the live stream at the original time.')
+if(start>t+30)timeError(1,'Please delay the main event by no more than 30 minutes.')
+if(end<=start)timeError(2,'The event must end after it starts.')
+else if(end-start<35)timeError(2,'Allow at least 35 minutes for both activities.')
+if(end>t+90)timeError(2,'Finish within 90 minutes of the original start time.')
+if(n===5&&!s.agree)fail($('agree'),'Please confirm the decisions with your partner.')
+}
+if($('feedback'))$('feedback').textContent=info
+$('err').textContent=loud?msg:''
+if(loud&&firstBad){firstBad.scrollIntoView({block:'center'});firstBad.focus({preventScroll:true})}
+return ok
+}
+function advance(){s.n++;s.tries=s.until=0;if(s.n<=5)s.ends[s.n]=Date.now()+300000;else s.report=sections();save();draw()}
+function remaining(){return Math.max(0,Math.ceil((s.ends[n]-Date.now())/1000))}
+function tick(){
+if(!n||n>5)return
+let left=remaining(),clock=pad(Math.floor(left/60))+':'+pad(left%60)
+$('clock').textContent=clock
+let gate=left?'🔒 '+(n===5?'Finish':'Next stage')+' available in '+clock:n===2&&s.call<2?'Complete both calls to continue.':n===5&&!check(false)?'Complete all fields, check your times and word count, and confirm with your partner.':`<button onclick="next()">${n===5?'🏁 FINISH MISSION':'Next Stage →'}</button>`
+if($('gate').dataset.last!==gate){$('gate').innerHTML=gate;$('gate').dataset.last=gate}
+let wait=Math.ceil((s.until-Date.now())/1000)
+$('unlock').disabled=$('pass').disabled=wait>0
+$('unlock').textContent=wait>0?'Try again in '+wait+'s':'Unlock mission'
+}
+function next(){if(remaining()||n===2&&s.call<2||!check(true))return
+if(n===5)return advance()
+$('pass').value='';$('wrong').textContent='';lock.showModal()}
+let busy=false
+$('keyform').onsubmit=async e=>{
+e.preventDefault()
+if(busy||Date.now()<s.until||remaining()||!lock.open)return
+busy=true
+try{
+let bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('pass').value.trim().toUpperCase()))
+if(!lock.open)return
+if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')===hashes[n-1]){lock.close();advance()}
+else{$('wrong').textContent='Incorrect password. Please try again.';$('pass').value='';if(++s.tries===5){s.tries=0;s.until=Date.now()+30000}save();tick()}
+}finally{busy=false}}
+function sections(){return [
+['Student profile',[...rows(0),['Assigned role',roles[r]]]],
+['01   Original arrangement',rows(1)],
+['02   Emergency call',[['Person contacted',contacts[r]],...rows(2)]],
+['03   Negotiation',rows(3)],['04   Revised event plan',rows(4)],
+['05   Final decisions',[['Original event time',slot()],...rows(5)]]]}
+const done=['✅ 5/5 Missions Completed','🤝 Partner Confirmation Completed','📋 Event Plan Submitted'],notice='These show task completion only. English and speaking skills are not scored.'
+function report(){
+let role=roles[r].toUpperCase(),desc=r?'Coordinating the products, live stream and fan experience.':'Coordinating the stage, lighting and product demonstration.'
+$('report').innerHTML=`<section><h2>🎉 MISSION COMPLETE!</h2><small>THIS COULD HAVE BEEN A TEXT!</small><div class=note><span class=icon>${icons[r]}</span><h3>${role}</h3>${desc}</div><h2>${esc(a[0][0])}</h2>ID • ${esc(a[0][1])}</section>
+<b>Save your mission report and submit it to your teacher.</b><a class=btn id=save>Preparing PNG…</a><p>On mobile, press and hold the image to save it.</p><img id=preview alt="Manager mission report"><section>${done.join('<br>')}<p></p>${notice}</section><button class=sub onclick="erase()">Delete my saved data from this device</button>`
+let canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),accent=r?'#006966':'#642ae5',ink='#191c40',y=55,ops=[]
+function line(v,size=30,bold=false,color=ink){
+let font=(bold?'700 ':'400 ')+size+'px system-ui, sans-serif';ctx.font=font
+function put(t){ops.push([t,font,color,y]);y+=Math.ceil(size*1.52)}
+for(let p of String(v).split('\n')){
+let buf=''
+for(let word of p.split(/(\s+)/)){
+if(ctx.measureText(buf+word).width>1070&&buf){put(buf);buf=''}
+if(ctx.measureText(word).width>1070){for(let c of Array.from(word)){if(ctx.measureText(buf+c).width>1070){put(buf);buf=''}buf+=c}}
+else if(buf||word.trim())buf+=word
+}put(buf)}
+}
+line('🎉 MISSION COMPLETE!',54,true,accent);line('THIS COULD HAVE BEEN A TEXT!   /   MANAGER MISSION REPORT',28,true)
+y+=22;line(icons[r]+'  '+role,42,true,accent);line(desc);line(a[0][0]+'  •  ID '+a[0][1],38,true)
+for(let [heading,data] of s.report){y+=30;ops.push([null,null,null,y]);y+=16;line(heading,36,true,'white');y+=28
+for(let [q,v] of data){line(q,26,true,accent);line(v);y+=12}}
+y+=30;done.forEach(t=>line(t,32,true,accent));line(notice,25)
+let scale=Math.min(1,15000/(y+60),Math.sqrt(15500000/(1200*(y+60))))
+canvas.width=Math.ceil(1200*scale);canvas.height=Math.ceil((y+60)*scale);ctx.scale(scale,scale)
+ctx.fillStyle='#fffaf2';ctx.fillRect(0,0,1200,y+60);ctx.textBaseline='top'
+for(let [t,font,color,pos] of ops){if(t===null){ctx.fillStyle=accent;ctx.fillRect(30,pos,1140,78)}else{ctx.fillStyle=color;ctx.font=font;ctx.fillText(t,60,pos)}}
+canvas.toBlob(blob=>{if(!blob||!$('preview'))return
+if(url)URL.revokeObjectURL(url)
+url=URL.createObjectURL(blob);$('preview').src=$('save').href=url;$('save').download='MissionReport_'+a[0][1].trim().replace(/[\\/:*?"<>|]/g,'_')+'_'+ 'AB'[r]+'.png';$('save').textContent='📥 SAVE MY MISSION REPORT'},'image/png')
+}
+function erase(){if(confirm('Have you saved your report? Delete all your mission data from this device?')){localStorage.removeItem(key);location.reload()}}
+addEventListener('storage',e=>{if(e.key===key)location.reload()})
+addEventListener('pageshow',tick);document.addEventListener('visibilitychange',tick)
+draw();setInterval(tick,500)
+</script></html>
